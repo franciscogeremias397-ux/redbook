@@ -1,0 +1,295 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>小红书需求雷达</title>
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">需</div>
+          <div>
+            <h1>需求雷达</h1>
+            <p>评论信号 / 需求验证 / 飞书同步</p>
+          </div>
+        </div>
+        <nav class="nav">
+          <button class="nav-item active" data-panel="radar">雷达</button>
+          <button class="nav-item" data-panel="collector">采集</button>
+          <button class="nav-item" data-panel="source">数据入口</button>
+          <button class="nav-item" data-panel="rules">规则</button>
+          <button class="nav-item" data-panel="feishu">飞书</button>
+        </nav>
+        <div class="status-card">
+          <span class="status-dot"></span>
+          <div>
+            <strong id="sourceCount">0</strong>
+            <small>条候选帖子</small>
+          </div>
+        </div>
+      </aside>
+
+      <main class="workspace">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">XHS Demand Radar MVP</p>
+            <h2 id="panelTitle">评论区需求发现</h2>
+          </div>
+          <div class="actions">
+            <button class="ghost" id="loadSampleBtn">载入样例池</button>
+            <button class="primary" id="analyzeBtn">分析</button>
+            <button class="accent" id="syncBtn">同步飞书</button>
+          </div>
+        </header>
+
+        <section class="panel active" id="panel-radar">
+          <div class="metrics-grid">
+            <div class="metric">
+              <span>达标帖子</span>
+              <strong id="qualifiedCount">0</strong>
+            </div>
+            <div class="metric">
+              <span>高意图评论</span>
+              <strong id="intentCommentCount">0</strong>
+            </div>
+            <div class="metric">
+              <span>平均需求分</span>
+              <strong id="avgScore">0</strong>
+            </div>
+            <div class="metric">
+              <span>最高分</span>
+              <strong id="topScore">0</strong>
+            </div>
+          </div>
+
+          <div class="radar-layout">
+            <section class="control-pane">
+              <h3>筛选</h3>
+              <label>
+                最低点赞
+                <input id="minLikes" type="number" min="0" value="50" />
+              </label>
+              <label>
+                最低收藏
+                <input id="minCollects" type="number" min="0" value="0" />
+              </label>
+              <label>
+                最低评论
+                <input id="minComments" type="number" min="0" value="10" />
+              </label>
+              <label>
+                最低需求分
+                <input id="minScore" type="number" min="0" max="100" value="55" />
+              </label>
+              <label>
+                扫描评论数
+                <input id="scanLimit" type="number" min="5" value="80" />
+              </label>
+              <label>
+                低粉爆款阈值
+                <input id="lowFollowerMax" type="number" min="0" value="10000" />
+              </label>
+            </section>
+
+            <section class="results-pane">
+              <div class="section-head">
+                <h3>高价值帖子</h3>
+                <div class="inline-tools">
+                  <button class="ghost small" id="exportBtn">导出 JSON</button>
+                  <button class="ghost small" id="copyCsvBtn">复制 CSV</button>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>评分</th>
+                      <th>帖子</th>
+                      <th>互动</th>
+                      <th>命中</th>
+                      <th>判断</th>
+                    </tr>
+                  </thead>
+                  <tbody id="resultsBody"></tbody>
+                </table>
+              </div>
+            </section>
+
+            <section class="detail-pane">
+              <h3>帖子详情</h3>
+              <div id="detailEmpty" class="empty-state">选择一条结果</div>
+              <div id="detailContent" class="detail-content hidden"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-collector">
+          <div class="two-column">
+            <section class="flat-pane">
+              <h3>小红书链接采集</h3>
+              <textarea id="collectorUrls" rows="12" placeholder="每行一个小红书笔记链接。建议先用 5-20 条链接小批量测试。"></textarea>
+              <div class="collector-grid">
+                <label>
+                  每帖最多评论
+                  <input id="collectorMaxComments" type="number" min="1" value="80" />
+                </label>
+                <label>
+                  页面滚动次数
+                  <input id="collectorMaxScrolls" type="number" min="0" value="8" />
+                </label>
+                <label>
+                  页面等待毫秒
+                  <input id="collectorWaitMs" type="number" min="500" value="2500" />
+                </label>
+                <label>
+                  Chrome 用户目录
+                  <input id="collectorUserDataDir" placeholder="留空使用默认目录" />
+                </label>
+              </div>
+              <label class="checkbox">
+                <input id="collectorVisible" type="checkbox" checked />
+                使用可见浏览器
+              </label>
+              <div class="notice">
+                只采集你能正常打开的公开或授权页面。遇到登录或验证码时，请在弹出的 Chrome 里手动完成。
+              </div>
+              <div class="row-actions">
+                <button class="primary" id="collectBtn">开始采集</button>
+                <button class="accent" id="collectAnalyzeBtn">采集并分析</button>
+              </div>
+            </section>
+            <section class="flat-pane">
+              <h3>采集日志</h3>
+              <div id="collectorSummary" class="collector-summary">
+                <span>等待采集</span>
+              </div>
+              <div id="collectorLog" class="sync-log"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-source">
+          <div class="two-column">
+            <section class="flat-pane">
+              <h3>导入数据</h3>
+              <div class="drop-zone">
+                <input id="fileInput" type="file" accept=".json,.csv,.txt" />
+                <span>JSON / CSV</span>
+              </div>
+              <textarea id="pasteInput" rows="14" placeholder="粘贴 JSON 数组或 CSV。字段可用：标题、链接、作者、点赞、收藏、评论数、评论"></textarea>
+              <div class="row-actions">
+                <button class="primary" id="importBtn">导入</button>
+                <button class="ghost" id="clearDataBtn">清空</button>
+              </div>
+            </section>
+            <section class="flat-pane">
+              <h3>采集池状态</h3>
+              <div class="source-list" id="sourceList"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-rules">
+          <div class="two-column">
+            <section class="flat-pane">
+              <h3>需求评论词</h3>
+              <div id="termList" class="term-list"></div>
+              <div class="term-editor">
+                <input id="newTerm" placeholder="新增词，如 求链接" />
+                <input id="newTermWeight" type="number" min="1" max="30" value="10" />
+                <select id="newTermType">
+                  <option>购买意向</option>
+                  <option>价格咨询</option>
+                  <option>教程需求</option>
+                  <option>资源需求</option>
+                  <option>服务咨询</option>
+                  <option>痛点反馈</option>
+                </select>
+                <button class="primary" id="addTermBtn">添加</button>
+              </div>
+            </section>
+            <section class="flat-pane">
+              <h3>排除词</h3>
+              <textarea id="excludeTerms" rows="12"></textarea>
+              <button class="primary" id="saveRulesBtn">保存规则</button>
+            </section>
+          </div>
+        </section>
+
+        <section class="panel" id="panel-feishu">
+          <div class="two-column">
+            <section class="flat-pane">
+              <h3>飞书群机器人</h3>
+              <label>
+                Webhook URL
+                <input id="feishuWebhookUrl" placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/..." />
+              </label>
+              <label>
+                签名密钥
+                <input id="feishuWebhookSecret" type="password" placeholder="可选，机器人安全设置中的签名密钥" />
+              </label>
+              <label class="checkbox">
+                <input id="webhookDryRun" type="checkbox" checked />
+                演练模式
+              </label>
+              <div class="row-actions">
+                <button class="primary" id="saveWebhookBtn">保存机器人</button>
+                <button class="accent" id="webhookSyncBtn">机器人同步</button>
+              </div>
+              <div class="notice">
+                快速方式：把结果推送到飞书群。适合先跑通流程，不需要创建飞书开发者应用。
+              </div>
+            </section>
+
+            <section class="flat-pane">
+              <h3>多维表格 API</h3>
+              <label>
+                app_token
+                <input id="feishuAppToken" placeholder="多维表格 app_token" />
+              </label>
+              <label>
+                table_id
+                <input id="feishuTableId" placeholder="数据表 table_id" />
+              </label>
+              <label>
+                tenant_access_token
+                <input id="feishuTenantToken" placeholder="可选，临时 token" />
+              </label>
+              <label>
+                app_id
+                <input id="feishuAppId" placeholder="可选，用于自动换 token" />
+              </label>
+              <label>
+                app_secret
+                <input id="feishuAppSecret" type="password" placeholder="仅本次请求使用" />
+              </label>
+              <label class="checkbox">
+                <input id="dryRun" type="checkbox" checked />
+                演练模式
+              </label>
+              <div class="row-actions">
+                <button class="primary" id="saveFeishuBtn">保存</button>
+                <button class="accent" id="testSyncBtn">测试同步</button>
+              </div>
+            </section>
+          </div>
+
+          <div class="two-column feishu-lower">
+            <section class="flat-pane">
+              <h3>字段模板</h3>
+              <pre id="fieldTemplate"></pre>
+              <button class="ghost" id="copyFieldsBtn">复制字段名</button>
+              <div id="syncLog" class="sync-log"></div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div id="toast" class="toast"></div>
+    <script src="/app.js"></script>
+  </body>
+</html>

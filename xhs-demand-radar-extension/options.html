@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>小红书需求雷达设置</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main class="page">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">扩展设置</p>
+          <h1>小红书需求雷达</h1>
+        </div>
+        <div class="top-actions">
+          <button id="testBtn" class="ghost-button" type="button">发送测试</button>
+          <button id="saveBtn" class="primary-button" type="button">保存设置</button>
+        </div>
+      </header>
+
+      <section class="section">
+        <h2>飞书同步</h2>
+        <div class="grid two">
+          <label>
+            飞书机器人 Webhook
+            <input id="webhookUrl" type="password" placeholder="https://open.feishu.cn/open-apis/bot/v2/hook/...">
+          </label>
+          <label>
+            签名密钥
+            <input id="webhookSecret" type="password" placeholder="没有启用签名可留空">
+          </label>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>筛选条件</h2>
+        <div class="grid six">
+          <label>最低点赞<input id="minLikes" type="number" min="0" step="1"></label>
+          <label>最低收藏<input id="minCollects" type="number" min="0" step="1"></label>
+          <label>最低评论<input id="minComments" type="number" min="0" step="1"></label>
+          <label>最低评分<input id="minScore" type="number" min="0" max="100" step="1"></label>
+          <label>扫描评论数<input id="scanLimit" type="number" min="5" step="1"></label>
+          <label>低粉阈值<input id="lowFollowerMax" type="number" min="0" step="1"></label>
+        </div>
+      </section>
+
+      <section class="section">
+        <h2>高意图关键词</h2>
+        <textarea id="termsText" rows="14" spellcheck="false"></textarea>
+      </section>
+
+      <section class="section">
+        <h2>排除词</h2>
+        <textarea id="excludeText" rows="4" spellcheck="false"></textarea>
+      </section>
+
+      <p id="statusText" class="status"></p>
+    </main>
+
+    <script src="private-config.js"></script>
+    <script src="shared.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

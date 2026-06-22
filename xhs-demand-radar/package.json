@@ -1,0 +1,13 @@
+{
+  "name": "xhs-demand-radar",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MVP for discovering Xiaohongshu demand signals from high-intent comments and syncing qualified notes to Feishu Bitable.",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

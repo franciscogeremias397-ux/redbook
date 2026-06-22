@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>小红书需求雷达</title>
+    <link rel="stylesheet" href="popup.css">
+  </head>
+  <body>
+    <main class="app">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">自用采集</p>
+          <h1>小红书需求雷达</h1>
+        </div>
+        <button id="optionsBtn" class="icon-button" type="button" title="设置">设置</button>
+      </header>
+
+      <section class="capture-box">
+        <label class="field">
+          <span>来源关键词</span>
+          <input id="sourceKeyword" type="text" placeholder="例如：收纳、AI 简历、本地团购">
+        </label>
+        <label class="field">
+          <span>最多采集篇数</span>
+          <input id="autoLimit" type="number" min="1" max="20" step="1" value="10">
+        </label>
+        <button id="autoStartBtn" class="primary-button" type="button">开始自动采集并同步飞书</button>
+        <button id="captureBtn" class="ghost-button" type="button">只采集当前页</button>
+      </section>
+
+      <p id="statusText" class="status">输入关键词后点开始，或先打开小红书搜索结果页再开始。</p>
+
+      <section id="autoPanel" class="auto-panel hidden">
+        <div class="auto-progress">
+          <div id="progressBar"></div>
+        </div>
+        <div class="auto-stats">
+          <span id="autoProcessed">0/0</span>
+          <span id="autoQualified">达标 0</span>
+          <span id="autoSynced">同步 0</span>
+        </div>
+      </section>
+
+      <section id="resultPanel" class="result-panel hidden">
+        <div class="score-row">
+          <div id="scoreBadge" class="score-badge">0</div>
+          <div class="result-title">
+            <a id="noteTitle" href="#" target="_blank" rel="noreferrer">未识别标题</a>
+            <span id="noteMeta">未识别作者</span>
+          </div>
+        </div>
+
+        <div class="metrics-grid">
+          <label>
+            点赞
+            <input id="likeCount" type="number" min="0" step="1">
+          </label>
+          <label>
+            收藏
+            <input id="collectCount" type="number" min="0" step="1">
+          </label>
+          <label>
+            评论
+            <input id="commentCount" type="number" min="0" step="1">
+          </label>
+        </div>
+
+        <button id="reanalyzeBtn" class="ghost-button" type="button">按手填数据重新评分</button>
+
+        <div class="summary-row">
+          <span id="qualifiedTag" class="tag">待判断</span>
+          <span id="demandTypeTag" class="tag">未分类</span>
+        </div>
+
+        <div id="matchedTerms" class="tag-list"></div>
+
+        <div class="insight">
+          <strong>变现判断</strong>
+          <p id="monetizationHint"></p>
+        </div>
+
+        <div class="insight">
+          <strong>建议动作</strong>
+          <p id="recommendedAction"></p>
+        </div>
+
+        <div class="comments">
+          <strong>高意图评论</strong>
+          <div id="topComments"></div>
+        </div>
+
+        <div id="reasons" class="reasons hidden"></div>
+
+        <div class="actions">
+          <button id="syncCurrentBtn" class="primary-button" type="button">同步当前页到飞书</button>
+          <button id="saveLeadBtn" class="ghost-button" type="button">加入清单</button>
+        </div>
+      </section>
+
+      <section class="lead-box">
+        <div>
+          <strong>本地清单</strong>
+          <span id="leadCount">0 条</span>
+        </div>
+        <div class="lead-actions">
+          <button id="syncLeadsBtn" class="ghost-button" type="button">同步清单</button>
+          <button id="clearLeadsBtn" class="text-button" type="button">清空</button>
+        </div>
+      </section>
+    </main>
+
+    <script src="private-config.js"></script>
+    <script src="shared.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>
